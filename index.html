@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crush Quiz</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1, h2 {
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493; }
+            to { text-shadow: 0 0 20px #ff69b4, 0 0 30px #ff1493; }
+        }
+
+        input {
+            padding: 10px;
+            font-size: 18px;
+            border: 2px solid #ff1493;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        input::placeholder {
+            color: #ffb6c1;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.5);
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: #fff;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.8);
+        }
+
+        .quote {
+            font-size: 24px;
+            font-style: italic;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .character {
+            background: rgb(220, 255, 105);
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            transition: all 0.1s ease;
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            bottom: 100px;
+        }
+
+        .character:nth-child(1) {
+            background: rgb(220, 255, 105); /* Pink */
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .eyes {
+            display: flex;
+            justify-content: space-between;
+            width: 40px;
+            margin-bottom: 10px;
+        }
+
+        .eye {
+            width: 10px;
+            height: 10px;
+            background: #000;
+            border-radius: 50%;
+            transition: all 0.1s ease;
+        }
+
+        .mouth {
+            width: 20px;
+            height: 10px;
+            border: 2px solid #000;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .character.smile .mouth {
+            border-radius: 10px 10px 0 0;
+            border-bottom: none;
+            border-top: 2px solid #000;
+        }
+
+        .character.sad .mouth {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .character.squeeze {
+            animation: squeeze 0.5s ease-in-out;
+        }
+
+        @keyframes squeeze {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.8, 1.2); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="question1">
+            <h1>What's the name of your crush?</h1>
+            <input type="text" id="crushName" placeholder="Enter name here">
+            <button onclick="nextQuestion()">Next</button>
+        </div>
+        <div id="question2" class="hidden">
+            <h2>Is <span id="nameDisplay"></span> the name of your crush?</h2>
+            <div class="buttons">
+                <button id="yesBtn" onclick="confirmYes()">Yes</button>
+                <button id="noBtn" onclick="confirmNo()">No</button>
+            </div>
+        </div>
+        <div id="certainty" class="hidden">
+            <h2>Are you certain?</h2>
+            <div class="buttons">
+                <button id="certainYes" onclick="certainYes()">Yes</button>
+                <button id="certainNo" onclick="certainNo()">No</button>
+            </div>
+        </div>
+        <div id="quote" class="hidden">
+            <div class="quote" id="quoteText"></div>
+        </div>
+    </div>
+
+    <!-- Animated Characters -->
+    <div class="character" id="char1">
+        <div class="eyes">
+            <div class="eye left-eye"></div>
+            <div class="eye right-eye"></div>
+        </div>
+        <div class="mouth"></div>
+    </div>
+
+    <script>
+        let crushName = '';
+        let certaintyCount = 0;
+        const maxCertainty = 10; // Arbitrary high number to ensure yes disappears
+        let characters = document.querySelectorAll('.character');
+
+        function nextQuestion() {
+            crushName = document.getElementById('crushName').value;
+            if (crushName) {
+                document.getElementById('question1').classList.add('hidden');
+                document.getElementById('nameDisplay').textContent = crushName;
+                document.getElementById('question2').classList.remove('hidden');
+            }
+        }
+
+        function confirmYes() {
+            document.getElementById('question2').classList.add('hidden');
+            document.getElementById('certainty').classList.remove('hidden');
+            characters.forEach(char => char.classList.add('sad'));
+        }
+
+        function confirmNo() {
+            showQuote();
+            characters.forEach(char => char.classList.add('smile'));
+        }
+
+        function certainYes() {
+            certaintyCount++;
+            let yesBtn = document.getElementById('certainYes');
+            let noBtn = document.getElementById('certainNo');
+            let scale = Math.max(0.01, 1 - certaintyCount * 0.1); // Shrink yes
+            yesBtn.style.transform = `scale(${scale}) translateX(-${certaintyCount * 20}px)`; // Move left
+            noBtn.style.transform = `scale(${1 + certaintyCount * 0.2})`; // Enlarge no
+            characters.forEach(char => {
+                char.classList.add('squeeze');
+                setTimeout(() => char.classList.remove('squeeze'), 500);
+            });
+            if (scale <= 0.01) {
+                yesBtn.style.display = 'none';
+                // Continue enlarging no until it covers screen
+                noBtn.style.position = 'fixed';
+                noBtn.style.top = '0';
+                noBtn.style.left = '0';
+                noBtn.style.width = '100vw';
+                noBtn.style.height = '100vh';
+                noBtn.style.zIndex = '20';
+                noBtn.textContent = 'It seems that you are not certain';
+                noBtn.onclick = () => showQuote();
+            }
+        }
+
+        function certainNo() {
+            showQuote();
+            characters.forEach(char => char.classList.add('sad'));
+        }
+
+        function showQuote() {
+            const quotes = [
+                "Keep chasing your dreams, don't let go of the gleam!",
+                "Love's a journey, not a race, chase with grace!",
+                "Hearts may wander, but yours is true, never give up, pursue!",
+                "In the game of love, persistence pays, chase those sunny days!",
+                "Dreams of love may take their time, but keep the flame alive and climb!"
+            ];
+            document.getElementById('question1').classList.add('hidden');
+            document.getElementById('question2').classList.add('hidden');
+            document.getElementById('certainty').classList.add('hidden');
+            document.getElementById('quote').classList.remove('hidden');
+            document.getElementById('quoteText').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        // Eye movement
+        function moveEyes(x, y) {
+            characters.forEach(char => {
+                let rect = char.getBoundingClientRect();
+                let centerX = rect.left + rect.width / 2;
+                let centerY = rect.top + rect.height / 2;
+                let angle = Math.atan2(y - centerY, x - centerX);
+                let distance = Math.min(5, Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2) / 10);
+                let eyeX = Math.cos(angle) * distance;
+                let eyeY = Math.sin(angle) * distance;
+                char.querySelector('.left-eye').style.transform = `translate(${eyeX}px, ${eyeY}px)`;
+                char.querySelector('.right-eye').style.transform = `translate(${eyeX}px, ${eyeY}px)`;
+            });
+        }
+
+        // Update eye movement on mouse/touch
+        document.addEventListener('mousemove', (e) => {
+            moveEyes(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            let touch = e.touches[0];
+            moveEyes(touch.clientX, touch.clientY);
+        });
+
+
+    </script>
+</body>
+</html>
